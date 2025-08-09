@@ -1,0 +1,165 @@
+import random
+
+def is_prime(n):
+    if n <= 1:
+        return False
+    if n <= 3:
+        return True
+    if n % 2 == 0 or n % 3 == 0:
+        return False
+
+    i = 5
+    while i * i <= n:
+        if n % i == 0 or n % (i + 2) == 0:
+            return False
+        i += 6
+    return True
+
+def get_factors(n):
+    return [i for i in range(1, n + 1) if n % i == 0]
+
+# Precompute odd and even numbers
+odd_numbers = [i for i in range(1, 1000) if i % 2 != 0]
+even_numbers = [i for i in range(2, 1001) if i % 2 == 0]
+
+def generate_biased_number():
+    return random.choice(odd_numbers) if random.random() < 0.9 else random.choice(even_numbers)
+
+# Game state
+correct_count = 0
+coin_count = 0
+coin_per_correct = 10
+aura = 0
+pets_owned = {
+    "puppy": False,
+    "bunny": False,
+    "kitsune": False  # Secret pet
+}
+
+def open_shop():
+    global coin_count, coin_per_correct, pets_owned
+    print("\n🛒 Welcome to the Shop!")
+    print(f"🪙 You have {coin_count} coins.")
+    print("Available upgrades:")
+    print("1. Coin Multiplier (+5 coins per correct answer) — Cost: 50 coins")
+    if not pets_owned["puppy"]:
+        print("2. Puppy Pet (+100 aura per correct answer) — Cost: 1000 coins")
+    if not pets_owned["bunny"]:
+        print("3. Bunny Pet (+10,000 aura per correct answer) — Cost: 200000 coins")
+    print("Type the number of the upgrade to purchase, or 'exit' to leave the shop.\n")
+
+    while True:
+        choice = input("Your choice: ").strip().lower()
+        if choice == "exit":
+            print("🚪 Leaving the shop...\n")
+            break
+        elif choice == "1":
+            if coin_count >= 50:
+                coin_count -= 50
+                coin_per_correct += 5
+                print(f"✅ Upgrade purchased! You now earn {coin_per_correct} coins per correct answer.")
+            else:
+                print("❌ Not enough coins for this upgrade.")
+        elif choice == "2" and not pets_owned["puppy"]:
+            if coin_count >= 1000:
+                coin_count -= 1000
+                pets_owned["puppy"] = True
+                print("🐶 Puppy adopted! You now gain +100 aura per correct answer.")
+            else:
+                print("❌ Not enough coins for the puppy.")
+        elif choice == "3" and not pets_owned["bunny"]:
+            if coin_count >= 200000:
+                coin_count -= 200000
+                pets_owned["bunny"] = True
+                print("🐰 Bunny adopted! You now gain +10,000 aura per correct answer.")
+            else:
+                print("❌ Not enough coins for the bunny.")
+        else:
+            print("⚠️ Invalid choice or pet already owned.\n")
+
+def apply_pet_aura():
+    aura_gain = 0
+    if pets_owned["puppy"]:
+        aura_gain += 100
+    if pets_owned["bunny"]:
+        aura_gain += 10000
+    if pets_owned["kitsune"]:
+        aura_gain += 1000000
+    return aura_gain
+
+def cheat_menu():
+    global coin_count, pets_owned
+    print("\n🧪 Cheat Menu Activated")
+    print("1. Use 'AddCoin <amount>' to add coins.")
+    print("2. Use 'Kitsune' to unlock the secret pet.\n")
+
+    while True:
+        command = input("Cheat Command: ").strip()
+        if command.lower().startswith("addcoin "):
+            try:
+                amount = int(command.split()[1])
+                coin_count += amount
+                print(f"🪙 Added {amount} coins. Total coins: {coin_count}")
+            except:
+                print("⚠️ Invalid amount.")
+        elif command.lower() == "kitsune":
+            pets_owned["kitsune"] = True
+            print("🦊 Kitsune unlocked! +1,000,000 aura per correct answer.")
+        elif command.lower() == "exit":
+            print("🚪 Leaving cheat menu...\n")
+            break
+        else:
+            print("⚠️ Unknown cheat command.\n")
+
+# Game loop
+print("🔢 Welcome to the Prime Guessing Game!")
+print("Type 'exit' to quit or 'shop' to visit the upgrade store.\n")
+
+while True:
+    number = generate_biased_number()
+    print(f"Is the number {number} prime or not?")
+    guess = input("Type 'prime', 'not prime', 'shop', or 'exit': ").strip()
+
+    if guess == "exit":
+        print(f"\n👋 Thanks for playing!")
+        print(f"✅ Total correct answers: {correct_count}")
+        print(f"🪙 Total coins earned: {coin_count}")
+        print(f"✨ Total aura collected: {aura}")
+        break
+
+    if guess == "shop":
+        open_shop()
+        continue
+
+    if guess == "Cheat Menu":
+        cheat_menu()
+        continue
+
+    guess = guess.lower()
+    if guess not in ["prime", "not prime"]:
+        print("⚠️ Invalid input. Please type 'prime', 'not prime', 'shop', or 'exit'.\n")
+        continue
+
+    actual = is_prime(number)
+    correct = (guess == "prime" and actual) or (guess == "not prime" and not actual)
+
+    if correct:
+        correct_count += 1
+        coin_count += coin_per_correct
+        aura += apply_pet_aura()
+        print("🎉 Well done! You guessed correctly.")
+        print(f"🪙 You earned {coin_per_correct} coins!")
+        print(f"✨ You gained {apply_pet_aura()} aura!")
+    else:
+        print("😅 Not quite! Here's where you slipped:")
+        if actual:
+            print(f"The number {number} is actually prime — it has no divisors other than 1 and itself.")
+        else:
+            factors = get_factors(number)
+            print(f"The number {number} is not prime because it has multiple factors:")
+            print(f"👉 Factors of {number}: {', '.join(map(str, factors))}")
+        print("💡 Keep sharpening your number sense!")
+
+    print(f"✅ Correct answers: {correct_count}")
+    print(f"🪙 Coins: {coin_count}")
+    print(f"✨ Aura: {aura}\n")
